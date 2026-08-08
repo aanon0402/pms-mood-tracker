@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff7fa">
+<title>こころと体の記録</title>
+<style>
+:root{--bg:#fff7fa;--card:#fff;--text:#342b30;--muted:#8b7d83;--line:#eadfe3;--accent:#d96b8b;--accent2:#f6d7e0;--good:#6b9b78}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif}
+header{padding:22px 18px 12px;position:sticky;top:0;background:rgba(255,247,250,.94);backdrop-filter:blur(10px);z-index:5}
+h1{font-size:22px;margin:0 0 4px}.sub{color:var(--muted);font-size:13px}
+nav{display:flex;gap:8px;padding:8px 12px 12px;position:sticky;top:78px;background:rgba(255,247,250,.94);z-index:4}
+nav button{flex:1;border:0;border-radius:12px;padding:10px 5px;background:#f1e7ea;color:#5e5056;font-weight:700}
+nav button.active{background:var(--accent);color:#fff}
+main{padding:8px 14px 35px;max-width:720px;margin:auto}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 3px 12px #8c687d0b}
+.row{display:flex;gap:8px;align-items:center}.between{justify-content:space-between}
+button,.btn{font:inherit;cursor:pointer}.primary{border:0;background:var(--accent);color:white;border-radius:12px;padding:11px 15px;font-weight:700}
+.secondary{border:1px solid var(--line);background:white;color:var(--text);border-radius:12px;padding:10px 12px}
+input,textarea,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:11px;background:#fff;font:inherit;color:var(--text)}
+textarea{min-height:85px;resize:vertical}.label{font-size:13px;font-weight:700;margin:14px 0 7px}
+.calendar-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:800}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.dow{text-align:center;color:var(--muted);font-size:11px;padding:4px}
+.day{min-height:52px;border:1px solid transparent;border-radius:10px;background:#fff;padding:5px;position:relative;font-size:12px}.day.today{border-color:var(--accent)}.day.selected{background:#fff0f4}.day .num{font-weight:700}.dots{font-size:15px;line-height:16px;margin-top:2px}
+.pill{display:inline-block;background:var(--accent2);padding:5px 8px;border-radius:999px;font-size:12px;margin:3px}
+.moods{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.mood{font-size:24px;padding:10px 2px;border:1px solid var(--line);background:white;border-radius:12px}.mood.on{background:#fff0f4;border-color:var(--accent)}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px}.check{display:flex;align-items:center;gap:7px;padding:9px;background:#faf6f7;border-radius:10px;font-size:14px}.check input{width:auto}
+.range{display:flex;align-items:center;gap:10px}.range input{padding:0}.score{min-width:24px;text-align:center;font-weight:800}
+.hidden{display:none}.notice{font-size:13px;color:var(--muted);line-height:1.6}.analysis{display:grid;grid-template-columns:1fr 1fr;gap:9px}.metric{padding:13px;background:#faf6f7;border-radius:13px}.metric b{font-size:20px;display:block;margin-top:4px}.bar{height:9px;background:#eee3e7;border-radius:99px;overflow:hidden;margin-top:7px}.fill{height:100%;background:var(--accent)}
+.legend{font-size:12px;color:var(--muted);margin-top:8px}.empty{text-align:center;color:var(--muted);padding:25px}
+</style>
+</head>
+<body>
+<header><h1>🌸 こころと体の記録</h1><div class="sub">生理周期と気分の変化をやさしく記録</div></header>
+<nav><button id="tabCal" class="active" onclick="showTab('cal')">📅 カレンダー</button><button id="tabRec" onclick="showTab('rec')">📝 記録</button><button id="tabAna" onclick="showTab('ana')">📊 分析</button></nav>
+<main>
+<section id="cal">
+<div class="card">
+ <div class="calendar-head"><button class="secondary" onclick="moveMonth(-1)">‹</button><span id="monthTitle"></span><button class="secondary" onclick="moveMonth(1)">›</button></div>
+ <div class="cal" id="calendar"></div>
+ <div class="legend">😊気分　🩸生理　🌸排卵　😴睡眠/疲労など</div>
+</div>
+<div class="card"><div class="row between"><div><b id="selectedTitle">今日</b><div class="notice">日にちをタップすると記録できます</div></div><button class="primary" onclick="showTab('rec')">この日を記録</button></div></div>
+</section>
+
+<section id="rec" class="hidden">
+<div class="card">
+ <div class="row between"><h2 style="margin:0;font-size:18px">📝 今日の記録</h2><input id="date" type="date" style="width:auto"></div>
+ <div class="label">気分</div><div class="moods">
+  <button class="mood" data-mood="5">😊</button><button class="mood" data-mood="4">🙂</button><button class="mood" data-mood="3">😐</button><button class="mood" data-mood="2">😞</button><button class="mood" data-mood="1">😭</button>
+ </div>
+ <div class="label">体の状態</div>
+ <div class="checks"><label class="check"><input type="checkbox" id="period"> 🩸 生理</label><label class="check"><input type="checkbox" id="ovulation"> 🌸 排卵</label><label class="check"><input type="checkbox" id="fatigue"> 😴 疲労感</label><label class="check"><input type="checkbox" id="irritability"> 😡 イライラ</label><label class="check"><input type="checkbox" id="anxiety"> 😟 不安</label><label class="check"><input type="checkbox" id="headache"> 🤕 頭痛</label><label class="check"><input type="checkbox" id="breast"> 💗 胸の張り</label><label class="check"><input type="checkbox" id="appetite"> 🍚 食欲増加</label></div>
+ <div class="label">睡眠時間</div><div class="range"><input id="sleep" type="range" min="0" max="12" step=".5" value="7" oninput="sleepVal.textContent=this.value+'時間'"><span id="sleepVal" class="score">7時間</span></div>
+ <div class="label">疲労感（0〜10）</div><div class="range"><input id="fatigueLevel" type="range" min="0" max="10" value="0" oninput="fatigueVal.textContent=this.value"><span id="fatigueVal" class="score">0</span></div>
+ <div class="label">メモ</div><textarea id="memo" placeholder="その日の出来事、気分の理由など"></textarea>
+ <div class="row" style="margin-top:13px"><button class="primary" onclick="saveRecord()">保存する</button><button class="secondary" onclick="clearForm()">入力をリセット</button></div>
+</div>
+</section>
+
+<section id="ana" class="hidden">
+<div class="card"><h2 style="margin-top:0;font-size:18px">📊 周期の傾向</h2><div id="analysis"></div></div>
+<div class="card"><h2 style="margin-top:0;font-size:18px">📈 月ごとの気分</h2><canvas id="chart" height="220"></canvas><div class="legend">記録した気分（😊5〜😭1）の月平均</div></div>
+<div class="card notice">この分析は記録したデータの傾向を見るためのものです。医学的な診断ではありません。</div>
+</section>
+</main>
+<script>
+const KEY='mood_period_app_v1';
+let data=JSON.parse(localStorage.getItem(KEY)||'{}');
+let view=new Date(); view.setDate(1); let selected=new Date(); selected.setHours(0,0,0,0); let currentMood=null;
+const $=id=>document.getElementById(id);
+function iso(d){return d.toISOString().slice(0,10)}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function showTab(t){['cal','rec','ana'].forEach(x=>$(x).classList.toggle('hidden',x!==t));['Cal','Rec','Ana'].forEach(x=>$('tab'+x).classList.remove('active'));$('tab'+t[0].toUpperCase()+t.slice(1)).classList.add('active');if(t==='cal')renderCal();if(t==='ana')renderAnalysis();if(t==='rec')loadForm()}
+function moveMonth(n){view.setMonth(view.getMonth()+n);renderCal()}
+function renderCal(){
+ $('monthTitle').textContent=view.getFullYear()+'年'+(view.getMonth()+1)+'月';
+ const first=new Date(view.getFullYear(),view.getMonth(),1), last=new Date(view.getFullYear(),view.getMonth()+1,0);
+ let s='<div class="dow">日</div><div class="dow">月</div><div class="dow">火</div><div class="dow">水</div><div class="dow">木</div><div class="dow">金</div><div class="dow">土</div>';
+ for(let i=0;i<first.getDay();i++)s+='<div></div>';
+ for(let n=1;n<=last.getDate();n++){let d=new Date(view.getFullYear(),view.getMonth(),n), k=iso(d),r=data[k]||{}, cls='day '+(k===iso(new Date())?'today ':'')+(k===iso(selected)?'selected':'');let dots=(r.mood?['','😭','😞','😐','🙂','😊'][r.mood]:'')+(r.period?' 🩸':'')+(r.ovulation?' 🌸':'');s+=`<button class="${cls}" onclick="selectDate('${k}')"><span class="num">${n}</span><div class="dots">${dots}</div></button>`}
+ $('calendar').innerHTML=s;$('selectedTitle').textContent=selected.getFullYear()+'年'+(selected.getMonth()+1)+'月'+selected.getDate()+'日';
+}
+function selectDate(k){selected=new Date(k+'T00:00:00');loadForm();renderCal();showTab('rec')}
+function loadForm(){
+ $('date').value=iso(selected);let r=data[iso(selected)]||{};currentMood=r.mood||null;
+ document.querySelectorAll('.mood').forEach(b=>b.classList.toggle('on',+b.dataset.mood===currentMood));
+ ['period','ovulation','fatigue','irritability','anxiety','headache','breast','appetite'].forEach(x=>$(x).checked=!!r[x]);
+ $('sleep').value=r.sleep??7;$('sleepVal').textContent=($('sleep').value)+'時間';$('fatigueLevel').value=r.fatigueLevel??0;$('fatigueVal').textContent=$('fatigueLevel').value;$('memo').value=r.memo||'';
+}
+document.querySelectorAll('.mood').forEach(b=>b.onclick=()=>{currentMood=+b.dataset.mood;document.querySelectorAll('.mood').forEach(x=>x.classList.toggle('on',x===b))});
+$('date').onchange=()=>{selected=new Date($('date').value+'T00:00:00');loadForm();};
+function saveRecord(){let k=$('date').value;if(!k)return;data[k]={mood:currentMood,period:period.checked,ovulation:ovulation.checked,fatigue:fatigue.checked,irritability:irritability.checked,anxiety:anxiety.checked,headache:headache.checked,breast:breast.checked,appetite:appetite.checked,sleep:+sleep.value,fatigueLevel:+fatigueLevel.value,memo:memo.value};save();selected=new Date(k+'T00:00:00');view=new Date(selected.getFullYear(),selected.getMonth(),1);renderCal();alert('保存しました🌸');}
+function clearForm(){currentMood=null;document.querySelectorAll('.mood').forEach(x=>x.classList.remove('on'));['period','ovulation','fatigue','irritability','anxiety','headache','breast','appetite'].forEach(x=>$(x).checked=false);sleep.value=7;sleepVal.textContent='7時間';fatigueLevel.value=0;fatigueVal.textContent='0';memo.value=''}
+function records(){return Object.entries(data).map(([date,r])=>({date,...r})).sort((a,b)=>a.date.localeCompare(b.date))}
+function renderAnalysis(){
+ let rs=records(), periods=rs.filter(r=>r.period), moods=rs.filter(r=>r.mood);
+ let avg=moods.length?(moods.reduce((a,r)=>a+r.mood,0)/moods.length):0;
+ let pre=[];
+ periods.forEach(p=>{let d=new Date(p.date+'T00:00:00');for(let i=1;i<=7;i++){let q=new Date(d);q.setDate(q.getDate()-i);let r=data[iso(q)];if(r?.mood)pre.push(r.mood)}});
+ let preAvg=pre.length?pre.reduce((a,b)=>a+b,0)/pre.length:0;
+ let allAvg=avg, diff=preAvg?allAvg-preAvg:0;
+ $('analysis').innerHTML=`<div class="analysis"><div class="metric">記録日数<b>${rs.length}日</b></div><div class="metric">平均気分<b>${avg?avg.toFixed(1):'—'} / 5</b></div><div class="metric">生理前7日平均<b>${preAvg?preAvg.toFixed(1):'—'} / 5</b></div><div class="metric">生理前の変化<b>${preAvg?(diff<0?'低下':'大きな低下なし'):'—'}</b></div></div>
+ <p class="notice" style="margin-bottom:0">${preAvg&&allAvg? (preAvg<allAvg-0.5?'生理前に気分が下がる傾向があります。複数周期で同じ傾向が続くか確認してみてね。':'今の記録では、生理前だけ明確に気分が下がる傾向はまだ強くありません。'):'生理開始日と気分を複数回記録すると、周期との関係を見やすくなります。'}</p>`;
+ drawChart();
+}
+function drawChart(){
+ let months={};records().filter(r=>r.mood).forEach(r=>{let m=r.date.slice(0,7);(months[m]??=[]).push(r.mood)});
+ let arr=Object.entries(months).sort().slice(-6), c=$('chart'),ctx=c.getContext('2d'),w=c.clientWidth,h=220,dpr=devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+ if(!arr.length){ctx.fillStyle='#8b7d83';ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText('気分を記録するとグラフが表示されます',w/2,110);return}
+ let pad=35,bottom=35, cw=(w-pad*2)/Math.max(arr.length,1);ctx.strokeStyle='#eadfe3';ctx.lineWidth=1;
+ for(let y=1;y<=5;y++){let yy=20+(5-y)*32;ctx.beginPath();ctx.moveTo(pad,yy);ctx.lineTo(w-pad,yy);ctx.stroke();ctx.fillStyle='#8b7d83';ctx.font='11px sans-serif';ctx.textAlign='right';ctx.fillText(y,pad-7,yy+4)}
+ ctx.strokeStyle='#d96b8b';ctx.lineWidth=3;ctx.beginPath();
+ arr.forEach((x,i)=>{let avg=x[1].reduce((a,b)=>a+b,0)/x[1].length,xx=pad+cw*i+cw/2,yy=20+(5-avg)*32;i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);ctx.fillStyle='#d96b8b';ctx.beginPath();ctx.arc(xx,yy,4,0,Math.PI*2);ctx.fill();ctx.beginPath()});
+ ctx.stroke();ctx.fillStyle='#8b7d83';ctx.font='11px sans-serif';ctx.textAlign='center';arr.forEach((x,i)=>ctx.fillText(x[0].slice(5)+'月',pad+cw*i+cw/2,205));
+}
+selected=new Date();selected.setHours(0,0,0,0);$('date').value=iso(selected);renderCal();
+window.addEventListener('resize',()=>{if(!$('ana').classList.contains('hidden'))drawChart()});
+</script>
+</body></html>
